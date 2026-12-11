@@ -1068,6 +1068,7 @@ body.kb-open .pointer {
       <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9z"/></symbol>
       <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
       <symbol id="i-next" viewBox="0 0 24 24"><path d="m5 4 10 8-10 8z"/><path d="M19 5v14"/></symbol>
+<symbol id="i-present" viewBox="0 0 24 24"><path d="M3 4h18"/><path d="M5 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4"/><path d="M12 15v4"/><path d="m8 21 4-2 4 2"/></symbol>
     </defs>
   </svg>
 
@@ -1089,6 +1090,9 @@ body.kb-open .pointer {
       <button class="btn btn-sq" id="mediaBtn" type="button" data-haptic="medium" title="Contrôles média" aria-label="Contrôles média">
         <svg class="ic"><use href="#i-music"/></svg>
       </button>
+<button class="btn btn-sq" id="presBtn" type="button" data-haptic="medium" title="Mode présentation" aria-label="Mode présentation">
+  <svg class="ic"><use href="#i-present"/></svg>
+</button>
       <button class="btn btn-sq" id="menuBtn" type="button" title="Plus d'actions" aria-label="Plus d'actions">
         <svg class="ic"><use href="#i-menu"/></svg>
       </button>
@@ -1256,14 +1260,14 @@ body.kb-open .pointer {
         <div><div class="t">Mode présentation</div><div class="d">Précédent / Suivant et chronomètre à la place de la saisie, sans aperçu de l'écran</div></div>
         <label class="switch"><input type="checkbox" id="optPresent" /></label>
       </div>
-      <div class="opt">
-        <div><div class="t">Halo autour du pointeur</div><div class="d">Anneau visible sur l'écran du PC, même de loin</div></div>
-        <label class="switch"><input type="checkbox" id="optHalo" /></label>
-      </div>
-      <div class="opt">
-        <div class="t">Taille du halo</div>
-        <input type="range" class="range" id="rngHalo" min="40" max="200" step="10" />
-      </div>
+<div class="opt">
+  <div><div class="t">Point rouge sous le pointeur</div><div class="d">Point rouge visible sur l'écran du PC, même de loin</div></div>
+  <label class="switch"><input type="checkbox" id="optHalo" /></label>
+</div>
+<div class="opt">
+  <div class="t">Taille du point</div>
+  <input type="range" class="range" id="rngHalo" min="40" max="200" step="10" />
+</div>
       <div class="opt">
         <div class="t">Pointeur dans l'aperçu</div>
         <input type="range" class="range" id="rngPrev" min="1" max="4" step="0.5" />
@@ -1656,6 +1660,12 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", updateKeyboardLayout);
 }
 window.addEventListener("orientationchange", () => { kbBaseH = 0; });
+/* Appuyer sur un bouton de la saisie garde le clavier ouvert (sinon la mise en page bouge sous le doigt et le clic est perdu) */
+document.querySelectorAll(".card .btn").forEach((btn) => {
+  btn.addEventListener("mousedown", (e) => {
+    if (document.activeElement === editor) e.preventDefault();
+  });
+});
 
     function resetFieldUI() {
       editor.classList.remove("field-ready");
@@ -2335,6 +2345,7 @@ Object.keys(optMap).forEach((id) => { $(id).checked = !!settings[optMap[id]]; })
 presentBar.hidden = !settings.presentMode;
 editor.closest("section").hidden = !!settings.presentMode;
 if (settings.presentMode) editor.blur();
+$("presBtn").classList.toggle("on", !!settings.presentMode);
 $("rngHalo").value = settings.haloSize;
 $("rngPrev").value = settings.previewCursor;
 scrollColumn.classList.toggle("hidden", !settings.showScroll);
@@ -2489,6 +2500,11 @@ if (changed === "presentMode" && settings.presentMode && screenEnabled) {
       saveSettings();
       applyMediaBar();
     });
+$("presBtn").addEventListener("click", () => {
+  settings.presentMode = !settings.presentMode;
+  saveSettings();
+  applySettings("presentMode");
+});
 
     /* ---------- Démarrage ---------- */
     applySettings("init");
