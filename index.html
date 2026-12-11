@@ -587,9 +587,6 @@
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.04em;
     }
-    #screenImg.laser {
-      touch-action: none;
-    }
     .range {
       width: 52%;
       accent-color: var(--accent);
@@ -1838,17 +1835,7 @@ document.querySelectorAll(".card .btn").forEach((btn) => {
       socket.emit("mouse_click_at", { x: p.x, y: p.y, button: button });
     }
 
-    let laserOn = false;
-    let laserLast = 0;
 
-    function laserMove(t) {
-      const now = Date.now();
-      if (now - laserLast < 35) return;
-      const p = screenPoint(t.clientX, t.clientY);
-      if (!p) return;
-      laserLast = now;
-      socket.emit("mouse_move_at", { x: p.x, y: p.y });
-    }
 
     let lpTimer = null;
     let lpFired = false;
@@ -1858,7 +1845,6 @@ document.querySelectorAll(".card .btn").forEach((btn) => {
     screenImg.addEventListener("touchstart", (e) => {
       if (e.touches.length !== 1) return;
       const t = e.touches[0];
-      if (laserOn) { laserMove(t); return; }
       lpFired = false;
       lpStartX = t.clientX;
       lpStartY = t.clientY;
@@ -1872,7 +1858,6 @@ document.querySelectorAll(".card .btn").forEach((btn) => {
 
     screenImg.addEventListener("touchmove", (e) => {
       const t = e.touches[0];
-      if (laserOn) { laserMove(t); return; }
       if (Math.hypot(t.clientX - lpStartX, t.clientY - lpStartY) > 10) {
         clearTimeout(lpTimer);
       }
@@ -1882,7 +1867,6 @@ document.querySelectorAll(".card .btn").forEach((btn) => {
     screenImg.addEventListener("touchcancel", () => clearTimeout(lpTimer), { passive: true });
 
     screenImg.addEventListener("click", (e) => {
-      if (laserOn) return;
       if (lpFired) {
         lpFired = false;
         return;
