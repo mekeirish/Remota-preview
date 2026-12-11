@@ -2475,9 +2475,8 @@ if (changed === "presentMode" && settings.presentMode && screenEnabled) {
       sendPointerSettings();
     });
 
-    /* ---------- Installation de la PWA ---------- */
-    if ("serviceWorker" in navigator && !window.__REMOTA_DEMO__) {
-      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
     }
 
 

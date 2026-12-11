@@ -1,5 +1,5 @@
 const PREFIX="Remota-preview-";
-const CACHE="Remota-preview-v1796985914545";
+const CACHE="Remota-preview-v1796986311581";
 const ASSETS=['./','./index.html','./manifest.json','./icon.png','./icon-192.png'];
 self.addEventListener('install',e=>{
 self.skipWaiting();
